@@ -1,2 +1,2 @@
 import {createContext} from 'react'
-export const StoreContext=createContext(null);\n
+export const StoreContext=createContext(null);
