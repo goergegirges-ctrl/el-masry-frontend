@@ -1,9 +1,9 @@
 import React, { useContext, useState, useMemo } from 'react'
 import './productDisplay.css'
 import { Link } from 'react-router-dom'
-import { StoreContext } from '../../context/StoreContext'
+import { StoreContext } from '../../context/storeState'
 import ProductItem from '../productItem/productItem'
-import { useLanguage } from '../../context/LanguageContext'
+import { useLanguage } from '../../context/languageState'
 
 const HOMEPAGE_LIMIT = 50;
 

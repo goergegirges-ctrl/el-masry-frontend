@@ -2,7 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import './Footer.css'
 import logoLight from '@/assets/logo-horizontal-light.svg'
-import { useLanguage } from '@/context/LanguageContext'
+import { useLanguage } from '@/context/languageState'
 
 const Footer = () => {
   const { t } = useLanguage();

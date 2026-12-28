@@ -1,8 +1,7 @@
 import React, { useContext } from 'react';
-import { StoreContext } from '../../context/StoreContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { StoreContext } from '../../context/storeState';
+import { useLanguage } from '../../context/languageState';
 import { Link, useLocation } from 'react-router-dom';
-import { formatCategoryName } from '../../utils/seoHelpers';
 import './Breadcrumbs.css';
 
 const Breadcrumbs = () => {
@@ -15,7 +14,7 @@ const Breadcrumbs = () => {
 
     return (
         <nav className="breadcrumbs-nav">
-            <Link to="/">Home</Link>
+            <Link to="/">{language==="ar"?"الرئيسية":"Home"}</Link>
             {pathnames.map((name, index) => {
                 // If it's the 'category' segment, we might want to skip it if it's followed by a slug
                 if (name === 'category' && pathnames[index + 1]) {
@@ -35,6 +34,7 @@ const Breadcrumbs = () => {
                 }
 
                 if (name === 'order') displayName = 'Checkout';
+                if(language==='ar')displayName=({cart:'السلة',wishlist:'المفضلة',order:'إتمام الطلب',search:'بحث',profile:'حسابي',login:'تسجيل الدخول',register:'إنشاء حساب','order-success':'تأكيد الطلب','my-orders':'طلباتي',orders:'الطلبات'})[name]||displayName;
 
                 return (
                     <span key={index}>

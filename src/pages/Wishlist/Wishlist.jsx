@@ -1,10 +1,10 @@
 import React, { useContext } from 'react';
-import { StoreContext } from '../../context/StoreContext';
+import { StoreContext } from '../../context/storeState';
 import ProductItem from '../../components/productItem/productItem';
 import { Link } from 'react-router-dom';
 import { Heart, Home } from 'lucide-react';
 import './Wishlist.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 import SEO from '../../components/SEO/SEO';
 
 const Wishlist = () => {

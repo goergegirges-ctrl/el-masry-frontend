@@ -1,8 +1,8 @@
 import React, { useContext, useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { Home, LayoutGrid, ShoppingCart, Heart, User, X } from 'lucide-react';
-import { StoreContext } from '../../context/StoreContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { StoreContext } from '../../context/storeState';
+import { useLanguage } from '../../context/languageState';
 import { formatCategoryName } from '../../utils/seoHelpers';
 import './MobileNavbar.css';
 

@@ -1,0 +1,38 @@
+.spotlight[data-season=christmas],.mini[data-season=christmas]{--hero:#073e36;--trim:#ffda88;background:radial-gradient(ellipse at 20% 45%,#287459,transparent 49%),linear-gradient(125deg,#154b3a,#063331)}
+.spotlight[data-season=newyear],.mini[data-season=newyear]{--hero:#111947;--trim:#ffdd91;background:radial-gradient(ellipse at 40% 90%,#333670,#101639 75%)}
+.spotlight[data-season=ramadan],.mini[data-season=ramadan]{--hero:#302355;--trim:#ffe196;background:radial-gradient(circle at 48% 28%,#694876,#302355 40%)}
+[data-season=ramadan].spotlight::before{background:repeating-linear-gradient(45deg,#ffde881c 0 2px,transparent 2px 25px),repeating-linear-gradient(-45deg,#ffde881c 0 2px,transparent 2px 25px)}
+.spotlight[data-season=eid],.mini[data-season=eid]{--hero:#dcf8ef;--trim:#ffde84;background:linear-gradient(120deg,#b6f1de,#effcf4);color:#0d4f48}
+[data-season=eid] .headline :is(p,span){color:#096258}
+.spotlight[data-season=blackfriday],.mini[data-season=blackfriday]{--hero:#101011;--trim:#e4ff58;background:linear-gradient(122deg,#08080b 46%,#19191b 46% 61%,#09090b 61%)}
+[data-season=blackfriday] .headline h1{font-weight:900;text-transform:uppercase}
+[data-season=blackfriday] .headline>span{font-size:18px}
+.spotlight[data-season=christmas],.mini[data-season=christmas]{padding-top:48px}
+.spotlight[data-season=christmas] .hero-part strong{color:#fff;background:#9c2636;border:1px solid #ffc469}
+.garland{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.garland .pine{position:absolute;width:min(28%,325px);top:-7px;left:-5px}
+.wire{height:18px;position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around}
+.wire i{position:relative;display:block;width:8px;height:13px;border-radius:44%;background:#fff4bf;box-shadow:0 0 8px 3px #ffcf68,0 0 28px 8px #ffb43c8c;animation:twinkle 3s ease-in-out alternate infinite}
+.wire i::before{content:"";position:absolute;bottom:100%;left:3px;height:26px;width:1px;background:#b79455}
+.wire i:nth-child(4n){background:#ff7c66;box-shadow:0 0 12px 3px #ef5142}
+.garland b{position:absolute;border-radius:50%;background:var(--trim);animation:drift 10s linear infinite}
+[data-season=christmas] .garland b{background:white}
+[data-season=eid] .garland b{background:#a6731c}
+.garland .motif{position:absolute;font-size:120px;color:var(--trim);line-height:1;left:43%;top:10%}
+[data-season=eid] .motif{color:#ae7824}
+[data-season=blackfriday] .motif{opacity:.14;transform:rotate(-18deg);font-size:300px;left:30%}
+.lantern{position:absolute;left:8%;top:14%;width:25px;height:55px;box-shadow:0 0 45px 6px #ffba4b85;background:repeating-linear-gradient(90deg,#aa6d20 0 2px,#ffda78 2px 7px);border-radius:40%;border-block:8px solid #ce8926}
+.lantern::before{content:"";position:absolute;bottom:100%;height:130px;width:1px;left:50%;background:#ddb875}
+.lantern.pair{left:13%;top:6%;transform:scale(.7)}
+.garland.paused *{animation-play-state:paused!important}
+@keyframes twinkle{to{opacity:.67}}
+@keyframes drift{0%{transform:translate(0,-120px);opacity:0}35%,70%{opacity:.8}100%{transform:translate(15px,160px);opacity:0}}
+.mini{--trim:#70e6f8;position:relative;isolation:isolate;overflow:hidden;background:#0c2845;color:white;border-radius:15px;padding:36px 20px;text-align:center;min-height:155px}
+.mini strong{display:block;font-size:23px;overflow-wrap:anywhere}
+.mini .motif{left:4%;font-size:72px;opacity:.5}
+.banner-symbol{width:36px;height:36px;vertical-align:middle;margin-inline-end:10px}
+.headline .season-message{color:inherit;display:block;font-weight:750;line-height:1.45;font-size:17px;letter-spacing:0;overflow-wrap:anywhere}
+@media(max-width:760px){.wire i{width:5px;height:9px}.garland .motif{font-size:42px;top:4%;left:42%}.garland .pine{width:44%}.headline .season-message{font-size:14px}.lantern{transform:scale(.65);top:2%}.lantern.pair{display:none}.banner-symbol{width:20px;height:20px}}
+[dir=ltr] .garland .pine{left:auto;right:-6px;transform:scaleX(-1)}
+[dir=ltr] .lantern{left:auto;right:7%}
+[dir=ltr] .lantern.pair{right:12%}

@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { translations } from '../translations/index.js';
 
-const LanguageContext = createContext(null);
+import { LanguageContext } from './languageState'
 
 export const LanguageProvider = ({ children }) => {
     const [language, setLanguageState] = useState(() => {
@@ -18,20 +18,14 @@ export const LanguageProvider = ({ children }) => {
     useEffect(() => {
         document.documentElement.lang = language;
         document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
-    }, []);
+    }, [language]);
 
-    const t = (key) =>
-        translations[language]?.[key] ?? translations.en[key] ?? key;
+    const t = React.useCallback((key) =>
+        translations[language]?.[key] ?? translations.en[key] ?? key,[language]);
 
     return (
         <LanguageContext.Provider value={{ language, setLanguage, t }}>
             {children}
         </LanguageContext.Provider>
     );
-};
-
-export const useLanguage = () => {
-    const ctx = useContext(LanguageContext);
-    if (!ctx) throw new Error('useLanguage must be used inside LanguageProvider');
-    return ctx;
-};
+};\n

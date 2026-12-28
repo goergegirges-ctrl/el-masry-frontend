@@ -2,7 +2,7 @@ import React from 'react';
 import { Package, Heart, MessageCircle, Shield, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import './ProfileComponents.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const QuickActions = ({ onSecurityClick }) => {
   const navigate = useNavigate();

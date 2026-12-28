@@ -1,9 +1,9 @@
-import { createContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axiosClient from '../utils/axiosClient';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-export const StoreContext = createContext(null);
+import { StoreContext } from './storeState'
 
 const StoreContextProvider = (props) => {
 
@@ -11,8 +11,8 @@ const StoreContextProvider = (props) => {
     try {
       const savedCart = localStorage.getItem('cartItems');
       return savedCart ? JSON.parse(savedCart) : {};
-    } catch (err) {
-      console.error("Error loading cart from localstorage:", err);
+    } catch {
+      console.warn('تعذرت العملية / Request unsuccessful');
       return {};
     }
   });
@@ -22,8 +22,8 @@ const StoreContextProvider = (props) => {
   const [showSearch, setShowSearch] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token') || "");
-  const [userData, setUserData] = useState(JSON.parse(localStorage.getItem('user')) || null);
+  const [token, setToken] = useState(sessionStorage.getItem('token') || "");
+  const [userData, setUserData] = useState(JSON.parse(sessionStorage.getItem('user')) || null);
   const [wishlist, setWishlist] = useState(JSON.parse(localStorage.getItem("wishlist") || "[]"));
   const [categories, setCategories] = useState([]);
   const [storefrontSettings, setStorefrontSettings] = useState({ hide_empty_new_arrivals: true });
@@ -105,7 +105,7 @@ const StoreContextProvider = (props) => {
       } catch (error) { if (!cancelled) setQuoteError(error.response?.data?.message || 'تعذر تحديث أسعار السلة / Unable to refresh cart prices'); }
     }, 150);
     return () => { cancelled = true; clearTimeout(timer); controller.abort(); };
-  }, [cartKey, priceRefresh]);
+  }, [cartKey, priceRefresh, cartItems]);
 
   const syncUserWishlist = async (tokenToUse, userToUse) => {
     if (!tokenToUse || !userToUse) return;
@@ -118,8 +118,9 @@ const StoreContextProvider = (props) => {
         setWishlist(response.data.wishlist);
         localStorage.setItem("wishlist", JSON.stringify(response.data.wishlist));
       }
-    } catch (err) {
-      console.error("Wishlist sync error:", err);
+    } catch {
+      // The request error can contain the newly issued application bearer.
+      console.warn('تعذرت العملية / Request unsuccessful');
     }
   }
 
@@ -137,8 +138,8 @@ const StoreContextProvider = (props) => {
         await axiosClient.post('/api/users/wishlist', 
           { userId: userData.id, productId }
         );
-      } catch (err) {
-        console.error("Wishlist toggle backend error:", err);
+      } catch {
+        console.warn('تعذرت العملية / Request unsuccessful');
       }
     }
     
@@ -159,12 +160,19 @@ const StoreContextProvider = (props) => {
     try {
       const response = await axiosClient.get('/api/product/active');
       if (response.data.success) {
-        setProductList(response.data.data);
+        const list = response.data.data.slice();
+        for(let page=2; list.length && list.length%500===0 && page<=10000;page++) {
+          const next = await axiosClient.get('/api/product/active',{params:{page,limit:500}});
+          if(!next.data.success)throw Error('Catalog unavailable');
+          if(!next.data.data.length || next.data.data[0].id===list[0].id)break;
+          list.push(...next.data.data);
+        }
+        setProductList([...new Map(list.map(p=>[p.id,p])).values()]);
       } else {
         setError("Failed to fetch products");
       }
     } catch (err) {
-      console.error(err);
+      console.warn('تعذرت العملية / Request unsuccessful');
       setError(err.message || "Error connecting to server");
     } finally {
       setLoading(false);
@@ -177,8 +185,8 @@ const StoreContextProvider = (props) => {
       if (response.data.success) {
         setCategories(response.data.data);
       }
-    } catch (err) {
-      console.error("Error fetching categories:", err);
+    } catch {
+      console.warn('تعذرت العملية / Request unsuccessful');
     }
   }
 
@@ -200,6 +208,15 @@ const StoreContextProvider = (props) => {
     return Object.values(cartItems).reduce((total, qty) => total + qty, 0);
   }
 
+  const nextTheme=storefrontSettings?.appearance?.next;
+  useEffect(()=>{
+    if(!nextTheme)return;
+    const id=setTimeout(()=>{
+      setStorefrontSettings(s=>({...s,appearance:null}));
+      axiosClient.get('/api/product/storefront-settings').then(({data})=>{if(data.success)setStorefrontSettings(data.data)}).catch(()=>{});
+    },Math.max(1000,Math.min(2147483647,nextTheme-Date.now()+150)));
+    return ()=>clearTimeout(id);
+  },[nextTheme]);
   const contextValue = {
     url,
     product_list,

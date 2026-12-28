@@ -1,7 +1,7 @@
 import React from 'react';
 import { User, Mail, Phone } from 'lucide-react';
 import './ProfileComponents.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const AccountInfo = ({
   profileData,

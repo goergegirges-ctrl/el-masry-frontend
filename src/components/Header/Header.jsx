@@ -1,6 +1,6 @@
 import React from 'react'
 import './Header.css'
-import { useLanguage } from '../../context/LanguageContext'
+import { useLanguage } from '../../context/languageState'
 
 const Header = () => {
   const { t } = useLanguage();

@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
-import { StoreContext } from '../../context/StoreContext';
+import { StoreContext } from '../../context/storeState';
 import logoMark from '@/assets/logo-mark.svg';
 import './ProductDetails.css';
 import Reviews from '../../components/Reviews/Reviews';
@@ -9,7 +9,7 @@ import { Heart, Minus, Plus } from 'lucide-react';
 import axiosClient from '../../utils/axiosClient';
 import SEO from '../../components/SEO/SEO';
 import { formatCategoryName } from '../../utils/seoHelpers';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 
 const ProductDetails = () => {
@@ -18,6 +18,7 @@ const ProductDetails = () => {
     const location = useLocation();
     const { product_list, categories, addToCart, cartItems, wishlist, toggleWishlist } = useContext(StoreContext);
     const { t, language } = useLanguage();
+    const zoom = React.useRef(null);
 
     const [product, setProduct] = useState(null);
     const [mainImage, setMainImage] = useState('');
@@ -39,8 +40,8 @@ const ProductDetails = () => {
                 } else {
                     setNotFound(true);
                 }
-            } catch (err) {
-                console.error('Error fetching product:', err);
+            } catch {
+                console.warn('تعذرت العملية / Request unsuccessful');
                 setNotFound(true);
             } finally {
                 setLoading(false);
@@ -127,10 +128,11 @@ const ProductDetails = () => {
         setActiveThumb(index);
     };
 
+    const displayName=language==="en"&&product.nameEn?product.nameEn:product.name;
     const compatText = (product.compatible_models || '').trim();
     const codeText = (product.sku || product.mpn || '').trim();
-    const seoTitle = `${product.name}${codeText ? ` ${codeText}` : ''}${compatText ? ` | متوافق مع ${compatText}` : ''} | المصري إلكترونيكس`.slice(0, 120);
-    const seoDescription = `اشتري ${product.name}${codeText ? ` ${codeText}` : ''} بأفضل سعر في مصر من المصري إلكترونيكس.${compatText ? ` متوافق مع: ${compatText}.` : ''}`.slice(0, 160);
+    const seoTitle = `${displayName}${codeText ? ` ${codeText}` : ''}${compatText ? ` | متوافق مع ${compatText}` : ''} | المصري إلكترونيكس`.slice(0, 120);
+    const seoDescription = `اشتري ${displayName}${codeText ? ` ${codeText}` : ''} من المصري إلكترونيكس.${compatText ? ` متوافق مع: ${compatText}.` : ''}`.slice(0, 160);
 
     return (
         <div className='product-details'>
@@ -150,7 +152,7 @@ const ProductDetails = () => {
                             <span className="sep">/</span>
                         </>
                     )}
-                    <span className="current">{product.name}</span>
+                    <span className="current">{displayName}</span>
                 </nav>
                 <button type="button" className='back-link' onClick={() => navigate(location.state?.from || `/category/${categorySlug}`)}>
                     ← {t('pdp_backTo')} {formatCategoryName(categoryLabel) || ''}
@@ -168,20 +170,22 @@ const ProductDetails = () => {
                                     className={`thumbnail ${activeThumb === index ? 'active' : ''}`}
                                     onClick={() => handleThumbClick(img, index)}
                                 >
-                                    <img src={img} alt={`${product.name} ${index + 1}`} loading="lazy" decoding="async"
+                                    <img src={img} alt={`${displayName} ${index + 1}`} loading="lazy" decoding="async"
                                         onError={event => { event.currentTarget.src = logoMark; }} />
                                 </div>
                             ))}
                         </div>
                     )}
                     <div className='main-image-container'>
-                        <img src={mainImage} alt={product.name} decoding="async"
+                        <button className="magnifier" onClick={()=>zoom.current.showModal()}>{language==="ar"?"تكبير +":"Zoom +"}</button>
+                        <dialog className="zoom-view" ref={zoom} aria-label={displayName}><button onClick={()=>zoom.current.close()}>{language==="ar"?"إغلاق ×":"Close ×"}</button><img src={mainImage} alt={displayName}/></dialog>
+                        <img width="500" height="500" src={mainImage} alt={displayName} decoding="async"
                             onError={event => { event.currentTarget.src = logoMark; }} />
                         {product.hasOffer && product.discountPercent > 0 && (
                             <span className="pdp-discount-overlay">-{product.discountPercent}%</span>
                         )}
                         <div className="tip-wrap wishlist-float-wrap">
-                            <button className={`wishlist-float ${isWishlisted ? 'active' : ''}`} onClick={() => toggleWishlist(id)}>
+                            <button aria-label={t("pdp_addWishlist")} aria-pressed={isWishlisted} className={`wishlist-float ${isWishlisted ? 'active' : ''}`} onClick={() => toggleWishlist(id)}>
                                 <Heart size={22} fill={isWishlisted ? 'var(--danger)' : 'none'} stroke={isWishlisted ? 'var(--danger)' : 'currentColor'} />
                             </button>
                             <span className="tip">{isWishlisted ? t('pdp_removeWishlist') : t('pdp_addWishlist')}</span>
@@ -192,7 +196,7 @@ const ProductDetails = () => {
                 {/* Right Side: Details */}
                 <div className='product-info-section'>
                     {product.brand && <p className="p-brand">{product.brand}</p>}
-                    <h1>{product.name}</h1>
+                    <h1>{displayName}</h1>
                     <div className="pdp-meta-row">
                         {product.stock > 0 ? (
                             <span className="details-stock-badge in-stock">{t('pdp_inStock')}</span>
@@ -220,7 +224,7 @@ const ProductDetails = () => {
                     {compatText && (
                         <div className="pdp-compat">
                             <span className="pdp-compat-label">متوافق مع / Compatible with:</span>
-                            <span className="pdp-compat-value">{compatText}</span>
+                            <span dir="ltr" className="pdp-compat-value">{compatText}</span>
                         </div>
                     )}
 

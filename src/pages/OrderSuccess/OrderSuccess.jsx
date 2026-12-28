@@ -1,12 +1,16 @@
-import React from 'react';
+import {useContext} from 'react';
+import {StoreContext} from '../../context/storeState';
+import {Navigate} from 'react-router-dom';
 import { useLocation, Link } from 'react-router-dom';
 import './OrderSuccess.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const OrderSuccess = () => {
     const location = useLocation();
     const orderId = location.state?.orderId || "N/A";
     const { t } = useLanguage();
+    const {token}=useContext(StoreContext);
+    if (!location.state?.orderId) return <Navigate to='/' replace/>;
 
     return (
         <div className='order-success-container'>
@@ -19,7 +23,7 @@ const OrderSuccess = () => {
                     <p>{t('os_confirmation')}</p>
                 </div>
                 <div className="success-actions">
-                    <Link to="/profile" className="view-orders-btn">{t('os_viewOrders')}</Link>
+                    {token && <Link to="/my-orders" className="view-orders-btn">{t('os_viewOrders')}</Link>}
                     <Link to="/" className="continue-btn">{t('os_continueShopping')}</Link>
                 </div>
             </div>

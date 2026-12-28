@@ -1,3 +1,4 @@
+["token","user"].forEach(key=>localStorage.removeItem(key));
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
@@ -31,6 +32,10 @@ import { HelmetProvider } from 'react-helmet-async'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { LanguageProvider } from './context/LanguageContext.jsx'
 
+if(import.meta.env.DEV && import.meta.env.VITE_LOCAL_DEMO){
+  const meta=document.createElement("meta");meta.name="robots";meta.content="noindex,nofollow";document.head.append(meta);
+  document.body.dataset.demo="معاينة محلية · Local preview";
+}
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <HelmetProvider>

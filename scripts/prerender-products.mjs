@@ -87,7 +87,7 @@ async function fetchAllProducts() {
     products.push(...payload.data);
     if (payload.data.length < PAGE_SIZE) break;
   }
-  return products;
+  return products.filter(p=>p?.isActive===true && /^[a-zA-Z0-9_-]+$/.test(String(p.id)));
 }
 
 async function fetchCategories() {
@@ -95,7 +95,7 @@ async function fetchCategories() {
   if (!payload?.success || !Array.isArray(payload.data)) {
     throw new Error('unexpected /api/product/category/list response');
   }
-  return payload.data;
+  return payload.data.filter(c=>typeof c.slug==='string'&&/^[a-zA-Z0-9_-]+$/.test(c.slug));
 }
 
 // Original → NewCondition, Used → UsedCondition. "Substitute" has no clear schema.org
@@ -110,7 +110,6 @@ const conditionToSchema = (condition) => {
 const HEAD_STRIP_PATTERNS = [
   /<title>[\s\S]*?<\/title>/i,
   /<meta\s+name="description"[^>]*>/i,
-  /<meta\s+name="robots"[^>]*>/i,
   /<link\s+rel="canonical"[^>]*>/i,
   /<meta\s+property="og:[^"]*"[^>]*>/gi,
   /<meta\s+name="twitter:[^"]*"[^>]*>/gi,
@@ -135,7 +134,7 @@ function productMeta(product) {
   const name = (product.name || '').trim();
   const code = (product.sku || product.mpn || '').trim();
   const compat = (product.compatible_models || '').trim();
-  const price = Number(product.price) || 0;
+  const price = Number(product.effectivePrice ?? product.price) || 0;
   const image = Array.isArray(product.images) && product.images.length > 0
     && typeof product.images[0] === 'string' && product.images[0].startsWith('http')
     ? product.images[0]
@@ -153,7 +152,7 @@ function buildProductPage(template, product) {
   );
   const description = cap(
     `اشتري ${name}${code ? ` ${code}` : ''} بسعر ${price} ج.م من المصري للإلكترونيات.` +
-    `${compat ? ` متوافق مع: ${compat}.` : ''} توصيل سريع لحد الورشة لجميع محافظات مصر.`,
+    `${compat ? ` متوافق مع: ${compat}.` : ''}`,
     160
   );
 
@@ -165,7 +164,7 @@ function buildProductPage(template, product) {
     ...(product.mpn ? { mpn: product.mpn } : {}),
     image: [image],
     description,
-    brand: { '@type': 'Brand', name: (product.brand || '').trim() || 'El-Masry Electronics' },
+    ...(product.brand ? {brand: { '@type': 'Brand', name: product.brand }} : {}),
     offers: {
       '@type': 'Offer',
       url,
@@ -273,6 +272,7 @@ function buildSitemap(categories, products) {
 }
 
 async function main() {
+  if (process.env.PRERENDER_OFFLINE === '1') return;
   console.log(`[prerender] started (API: ${API_BASE})`);
   // Safety net: if undici keep-alive sockets hold the event loop open after we finish,
   // still terminate the build with code 0. Must stay well above FETCH_TIMEOUT_MS so it

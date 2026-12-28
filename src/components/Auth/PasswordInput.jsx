@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import './PasswordInput.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const PasswordInput = ({ label, name, value, onChange, placeholder, required = true, autoFocus = false }) => {
     const [showPassword, setShowPassword] = useState(false);

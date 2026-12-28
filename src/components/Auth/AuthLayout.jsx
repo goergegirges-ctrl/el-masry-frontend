@@ -1,7 +1,7 @@
 import React from 'react';
 import './AuthLayout.css';
 import logo from '../../assets/logo.png';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const AuthLayout = ({ children, title }) => {
     const { t } = useLanguage();

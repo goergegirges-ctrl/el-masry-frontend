@@ -1,5 +1,6 @@
+import { signOutCustomer } from '../../utils/axiosClient';
 import React, { useContext, useEffect, useState } from 'react';
-import { StoreContext } from '../../context/StoreContext';
+import { StoreContext } from '../../context/storeState';
 import { useNavigate } from 'react-router-dom';
 import axiosClient from '../../utils/axiosClient';
 import { toast } from 'react-toastify';
@@ -13,7 +14,7 @@ import AccountInfo from '../../components/Profile/AccountInfo';
 import ChangePasswordModal from '../../components/Profile/ChangePasswordModal';
 
 import '../../components/Profile/ProfileComponents.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const Profile = () => {
     const { userData, token, setToken, setUserData, getWishlistCount } = useContext(StoreContext);
@@ -52,8 +53,8 @@ const Profile = () => {
                         phone: ''
                     });
                 }
-            } catch (err) {
-                console.error("Error fetching profile", err);
+            } catch {
+                console.warn('تعذرت العملية / Request unsuccessful');
                 setProfileData(userData);
             }
         };
@@ -68,8 +69,8 @@ const Profile = () => {
                     }).length;
                     setActiveOrdersCount(activeCount);
                 }
-            } catch (err) {
-                console.error("Error fetching orders count", err);
+            } catch {
+                console.warn('تعذرت العملية / Request unsuccessful');
             }
         };
 
@@ -79,9 +80,10 @@ const Profile = () => {
         
     }, [token, navigate, userData]);
 
-    const logout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+    const logout = async () => {
+    try { await signOutCustomer(); } catch { window.alert('تعذّر تسجيل الخروج / Sign out failed'); return; }
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("user");
         setToken("");
         setUserData(null);
         navigate("/");
@@ -109,8 +111,8 @@ const Profile = () => {
             } else {
                 toast.error(response.data.message || t('profile_updateFailed'));
             }
-        } catch (err) {
-            console.error("Update error", err);
+        } catch {
+            console.warn('تعذرت العملية / Request unsuccessful');
             toast.error(t('profile_updateError'));
         } finally {
             setLoading(false);

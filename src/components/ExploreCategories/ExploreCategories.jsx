@@ -3,13 +3,13 @@ import defaultCategoryImg from '../../assets/logo-mark.svg';
 import { useContext, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './ExploreCategories.css'
-import { StoreContext } from '../../context/StoreContext'
+import { StoreContext } from '../../context/storeState'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { formatCategoryName } from '../../utils/seoHelpers'
-import { useLanguage } from '../../context/LanguageContext'
+import { useLanguage } from '../../context/languageState'
 
 
-const ExploreCategories = ({ category, setCategory }) => {
+const ExploreCategories = ({ category }) => {
   const navigate = useNavigate();
   const scrollRef = useRef(null);
   const { categories } = useContext(StoreContext);

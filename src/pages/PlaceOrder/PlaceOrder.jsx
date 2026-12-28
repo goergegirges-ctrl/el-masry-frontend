@@ -1,13 +1,13 @@
 import React, { useContext, useState } from 'react'
 import './PlaceOrder.css'
-import { StoreContext } from '../../context/StoreContext'
+import { StoreContext } from '../../context/storeState'
 import { toast } from 'react-toastify'
 import { useNavigate } from "react-router-dom"
 import axiosClient from '../../utils/axiosClient'
 
 const PlaceOrder = () => {
 
-  const { getTotalCartAmount, product_list, cartItems, url, setCartItems } = useContext(StoreContext);
+  const { getTotalCartAmount, product_list, cartItems, setCartItems } = useContext(StoreContext);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const [data, setData] = useState({
@@ -47,7 +47,8 @@ const PlaceOrder = () => {
     event.preventDefault();
     if (!validate()) return;
 
-    setIsProcessing(true);
+    if (isProcessing) return;
+        setIsProcessing(true);
     const orderItems = Object.entries(cartItems).filter(([,quantity]) => quantity > 0).map(([productId,quantity]) => ({ productId,quantity }));
 
     let orderData = {
@@ -64,7 +65,13 @@ const PlaceOrder = () => {
     }
 
     try {
-      let response = await axiosClient.post("/api/order/create", orderData);
+      const intent=JSON.stringify(orderData);
+        const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(intent)))).join('-');
+        const keyName='checkout:'+digest;
+        const key=sessionStorage.getItem(keyName)||crypto.randomUUID();
+        sessionStorage.setItem(keyName,key);
+        const response=await axiosClient.post('/api/order/create',orderData,{headers:{'Idempotency-Key':key}});
+        if(response.data.success) sessionStorage.removeItem(keyName);
       if (response.data.success) {
         toast.success("تم تقديم الطلب بنجاح! / Order placed successfully!");
         setCartItems({});
@@ -72,8 +79,8 @@ const PlaceOrder = () => {
       } else {
         toast.error(response.data.message || "حدث خطأ أثناء تقديم الطلب");
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
+      console.warn('تعذرت العملية / Request unsuccessful');
       toast.error("تعذر الاتصال بالخادم. يرجى المحاولة مرة أخرى.");
     } finally {
       setIsProcessing(false);

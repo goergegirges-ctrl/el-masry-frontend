@@ -1,6 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
-import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/themeState';
+import { useLanguage } from '../../context/languageState';
 import './ThemeToggle.css';
 
 const ThemeToggle = () => {

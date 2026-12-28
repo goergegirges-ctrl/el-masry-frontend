@@ -1,6 +1,6 @@
 import React from 'react';
 import './ProfileComponents.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const ProfileStats = ({ activeOrders, wishlistCount }) => {
   const { t } = useLanguage();

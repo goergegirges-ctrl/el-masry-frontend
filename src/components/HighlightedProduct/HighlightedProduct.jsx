@@ -1,8 +1,8 @@
 import React, { useContext, useState } from 'react';
 import './HighlightedProduct.css';
-import { StoreContext } from '../../context/StoreContext';
+import { StoreContext } from '../../context/storeState';
 import { X, ShoppingCart, CheckCircle, AlertCircle, Minus, Plus, Heart } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const HighlightedProduct = ({ product, onClose }) => {
     const { url, addToCart, wishlist, toggleWishlist } = useContext(StoreContext);

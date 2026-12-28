@@ -1,16 +1,27 @@
 import React, { useContext, useState, useEffect } from 'react';
 import './Checkout.css';
-import { StoreContext } from '../../context/StoreContext';
+import { StoreContext } from '../../context/storeState';
 import axiosClient from "../../utils/axiosClient";
 import { useNavigate } from "react-router-dom";
 import { toast } from 'react-toastify';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const Checkout = () => {
-    const { quoteReady, quoteError, cartQuote, refreshQuote, getTotalCartAmount, product_list, cartItems, url, token, userData, setCartItems } = useContext(StoreContext);
-    const { t } = useLanguage();
+    const { quoteReady, quoteError, cartQuote, refreshQuote, getTotalCartAmount, cartItems, token, userData, setCartItems } = useContext(StoreContext);
+    const { t,language } = useLanguage();
+    const [addresses,load]=useState([]);
+    useEffect(()=>{
+      if(!token)return;
+      const c=new AbortController();
+      axiosClient.get('/api/users/profile',{signal:c.signal}).then(({data})=>{
+        const saved=data?.user?.savedAddresses;
+        if(Array.isArray(saved))load(saved.filter(a=>typeof a?.city==='string'&&typeof a?.street==='string'));
+      }).catch(()=>{});
+      return ()=>c.abort();
+    },[token]);
     const [isProcessing, setIsProcessing] = useState(false);
     const navigate = useNavigate();
+    const completed=React.useRef(false);
 
     const [data, setData] = useState({
         firstName: userData?.firstName || "",
@@ -24,10 +35,10 @@ const Checkout = () => {
     });
 
     useEffect(() => {
-        if (!Object.values(cartItems).some(q => q > 0)) {
+        if (!completed.current && !Object.values(cartItems).some(q => q > 0)) {
             navigate("/cart");
         }
-    }, [cartItems]);
+    }, [cartItems,navigate]);
 
     const onChangeHandler = (event) => {
         const { name, value } = event.target;
@@ -37,6 +48,7 @@ const Checkout = () => {
     const onPlaceOrder = async (event) => {
         event.preventDefault();
         if (!quoteReady || quoteError) { refreshQuote(); toast.error('يرجى انتظار تحديث الأسعار / Wait for current prices'); return; }
+        if (isProcessing) return;
         setIsProcessing(true);
 
         const orderItems = Object.entries(cartItems).filter(([,quantity]) => quantity > 0).map(([productId,quantity]) => ({ productId,quantity }));
@@ -58,16 +70,23 @@ const Checkout = () => {
         };
 
         try {
-            let response = await axiosClient.post("/api/order/create", orderData);
+            const intent=JSON.stringify(orderData);
+        const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(intent)))).join('-');
+        const keyName='checkout:'+digest;
+        const key=sessionStorage.getItem(keyName)||crypto.randomUUID();
+        sessionStorage.setItem(keyName,key);
+        const response=await axiosClient.post('/api/order/create',orderData,{headers:{'Idempotency-Key':key}});
+        if(response.data.success) sessionStorage.removeItem(keyName);
             if (response.data.success) {
+                completed.current=true;
                 setCartItems({});
                 toast.success(t('co_success'));
-                navigate("/order-success", { state: { orderId: response.data.orderId } });
+                navigate("/order-success", { replace:true, state: { orderId: response.data.orderId } });
             } else {
                 toast.error(response.data.message);
             }
-        } catch (error) {
-            console.error(error);
+        } catch {
+            console.warn('تعذرت العملية / Request unsuccessful');
             toast.error(t('co_serverError'));
         } finally {
             setIsProcessing(false);
@@ -78,6 +97,7 @@ const Checkout = () => {
         <div className='checkout-container'>
             <form onSubmit={onPlaceOrder} className='checkout-form'>
                 <div className="checkout-left">
+                    {token && addresses.length>0 && <label>{language==="ar"?"استخدم عنوان محفوظ":"Use saved address"}<select defaultValue="" onChange={e=>{const a=addresses[e.target.value];if(a)setData(d=>({...d,city:a.city,street:a.street,zip:typeof a.zip==="string"?a.zip:""}))}}><option value="">—</option>{addresses.map((a,i)=><option key={i} value={i}>{a.city} · {a.street}</option>)}</select></label>}
                     <h2>{t('co_shippingDetails')}</h2>
                     <div className="multi-fields">
                         <div className="field">

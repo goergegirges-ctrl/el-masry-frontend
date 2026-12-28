@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { StoreContext } from '../../context/StoreContext';
+import { StoreContext } from '../../context/storeState';
 import { Star } from 'lucide-react';
 import axiosClient from '../../utils/axiosClient';
 import { toast } from 'react-toastify';
 import './Reviews.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const StarRating = ({ value, onChange, t }) => {
     const [hovered, setHovered] = useState(0);
@@ -71,10 +71,10 @@ const Reviews = ({ productId }) => {
     const { token } = useContext(StoreContext);
     const { t } = useLanguage();
     const [reviews, setReviews] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [newReview, setNewReview] = useState({ rating: 5, comment: "" });
 
-    const fetchReviews = async () => {
+    const fetchReviews = React.useCallback(async () => {
         setLoading(true);
         try {
             const response = await axiosClient.get(`/api/reviews/${productId}`);
@@ -84,16 +84,16 @@ const Reviews = ({ productId }) => {
                 );
                 setReviews(sorted);
             }
-        } catch (error) {
-            console.error(error);
+        } catch {
+            console.warn('تعذرت العملية / Request unsuccessful');
         } finally {
             setLoading(false);
         }
-    };
+    }, [productId]);
 
     useEffect(() => {
         fetchReviews();
-    }, [productId]);
+    }, [fetchReviews]);
 
     const submitReview = async (e) => {
         e.preventDefault();
@@ -113,7 +113,7 @@ const Reviews = ({ productId }) => {
                 setNewReview({ rating: 5, comment: "" });
                 fetchReviews();
             }
-        } catch (error) {
+        } catch {
             toast.error(t('rev_failed'));
         }
     };

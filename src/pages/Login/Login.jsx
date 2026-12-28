@@ -2,9 +2,9 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axiosClient from '../../utils/axiosClient';
 import { supabase } from '../../utils/supabaseClient';
-import { StoreContext } from '../../context/StoreContext';
+import { StoreContext } from '../../context/storeState';
 import { toast } from 'react-toastify';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 import SEO from '../../components/SEO/SEO';
 import './Login.css';
 
@@ -98,23 +98,26 @@ const Login = () => {
             if (response.data.success) {
                 setToken(response.data.token);
                 setUserData(response.data.user);
-                localStorage.setItem('token', response.data.token);
-                localStorage.setItem('user', JSON.stringify(response.data.user));
+                sessionStorage.setItem('token', response.data.token);
+                sessionStorage.setItem('user', JSON.stringify(response.data.user));
                 await syncUserWishlist(response.data.token, response.data.user);
                 toast.success(t('auth_welcomeToast'));
                 navigate('/');
             } else {
                 toast.error(response.data.message);
             }
-        } catch (error) {
-            console.error(error);
+        } catch {
+            console.warn('تعذرت العملية / Request unsuccessful');
             toast.error(t('auth_loginError'));
         } finally {
             setLoading(false);
         }
     };
 
+    const [social, setSocial] = useState(false);
+    React.useEffect(()=>{ if(supabase) axiosClient.get('/api/users/social-status').then(({data})=>setSocial(data.enabled===true)).catch(()=>setSocial(false)); },[]);
     const handleOAuth = async (provider) => {
+        if(!social) return;
         setOauthLoading(provider);
         try {
             const { error } = await supabase.auth.signInWithOAuth({
@@ -122,8 +125,7 @@ const Login = () => {
                 options: { redirectTo: window.location.origin + '/auth/callback' },
             });
             if (error) throw error;
-        } catch (err) {
-            console.error(`${provider} OAuth error:`, err);
+        } catch {
             toast.error(t('auth_oauthError'));
             setOauthLoading(null);
         }
@@ -237,7 +239,7 @@ const Login = () => {
                         </button>
                     </form>
 
-                    <div className="fl-divider"><span>{t('auth_orContinueWith')}</span></div>
+                    {social && <><div className="fl-divider"><span>{t('auth_orContinueWith')}</span></div>
 
                     <div className="fl-socials">
                         <button
@@ -262,7 +264,7 @@ const Login = () => {
                                 : <FacebookIcon />}
                             {t('auth_continueFacebook')}
                         </button>
-                    </div>
+                    </div></>}
 
                     <p className="fl-footer">
                         {t('auth_noAccount')}{' '}

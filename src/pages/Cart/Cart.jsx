@@ -1,15 +1,15 @@
 import React, { useContext } from 'react'
 import './Cart.css'
-import { StoreContext } from '../../context/StoreContext'
+import { StoreContext } from '../../context/storeState'
 import { useNavigate } from 'react-router-dom';
 import logoMark from '@/assets/logo-mark.svg';
 import { ShoppingBag } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 import SEO from '../../components/SEO/SEO';
 
 const Cart = () => {
 
-  const { cartItems, product_list, addToCart, removeFromCart, deleteFromCart, getTotalCartAmount, url, quoteReady, quoteError, refreshQuote, cartQuote } = useContext(StoreContext);
+  const { cartItems, product_list, addToCart, removeFromCart, deleteFromCart, getTotalCartAmount, quoteReady, quoteError, refreshQuote, cartQuote } = useContext(StoreContext);
   const { t } = useLanguage();
   const navigate = useNavigate();
 

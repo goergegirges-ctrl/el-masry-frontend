@@ -2,10 +2,10 @@ import React, { useContext, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axiosClient from '../../utils/axiosClient';
 import { ChevronLeft } from 'lucide-react';
-import { StoreContext } from '../../context/StoreContext';
+import { StoreContext } from '../../context/storeState';
 import { toast } from 'react-toastify';
 import './OrderDetail.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const OrderDetail = () => {
     const { id } = useParams();
@@ -38,8 +38,8 @@ const OrderDetail = () => {
                     toast.error(t('co_serverError'));
                     navigate('/my-orders');
                 }
-            } catch (err) {
-                console.error("Error fetching order:", err);
+            } catch {
+                console.warn('تعذرت العملية / Request unsuccessful');
                 toast.error(t('co_serverError'));
                 navigate('/my-orders');
             } finally {
@@ -48,7 +48,7 @@ const OrderDetail = () => {
         };
 
         fetchOrderDetails();
-    }, [id, token, navigate]);
+    }, [id, token, navigate, t]);
 
     if (loading) {
         return (

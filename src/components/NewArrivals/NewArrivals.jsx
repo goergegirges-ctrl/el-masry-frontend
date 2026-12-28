@@ -1,13 +1,13 @@
 import React, { useContext, useRef } from 'react';
 import './NewArrivals.css';
-import { StoreContext } from '../../context/StoreContext';
+import { StoreContext } from '../../context/storeState';
 import ProductItem from '../productItem/productItem';
 import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const NewArrivals = () => {
   const { product_list, storefrontSettings } = useContext(StoreContext);
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const scrollRef = useRef(null);
 
   // Filter products with active NEW badge

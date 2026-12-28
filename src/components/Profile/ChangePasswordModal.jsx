@@ -3,7 +3,7 @@ import { X, Lock, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'react-toastify';
 import axiosClient from '../../utils/axiosClient';
 import './ProfileComponents.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 
 const ChangePasswordModal = ({ isOpen, onClose }) => {
   const { t } = useLanguage();
@@ -45,7 +45,7 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
         toast.error(response.data.message || t('cpw_noMatch'));
       }
     } catch (err) {
-      console.error("Password change error", err);
+      console.warn('تعذرت العملية / Request unsuccessful');
       toast.error(err.response?.data?.message || t('cpw_serverError'));
     } finally {
       setLoading(false);

@@ -3,15 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import './productItem.css'
 import { assets } from '../../assets/assets'
 import logoMark from '@/assets/logo-mark.svg'
-import { StoreContext } from '../../context/StoreContext'
+import { StoreContext } from '../../context/storeState'
 import LazyImage from '../Common/LazyImage'
 import { Heart } from 'lucide-react'
 import { formatCategoryName } from '../../utils/seoHelpers'
-import { useLanguage } from '../../context/LanguageContext'
+import { useLanguage } from '../../context/languageState'
 
-const ProductItem = React.memo(({ id, name, price, description, images, stock, condition, isActive, brand, category, effectivePrice, hasOffer, discountPercent, isNew }) => {
+const ProductItem = React.memo(({ id, name, price, description, images, stock, condition, brand, category, effectivePrice, hasOffer, discountPercent, isNew }) => {
 
-  const { cartItems, addToCart, removeFromCart, url, wishlist, toggleWishlist, categories } = useContext(StoreContext)
+  const { cartItems, addToCart, removeFromCart, wishlist, toggleWishlist, categories } = useContext(StoreContext)
   const { t, language } = useLanguage();
   const isWishlisted = wishlist.includes(id);
   const categoryRecord = categories.find(cat => [cat.slug, cat.nameAr, cat.nameEn].includes(category));

@@ -1,7 +1,7 @@
 import React from 'react'
 import './AppDownload.css'
 import { assets } from '../../assets/assets'
-import { useLanguage } from '../../context/LanguageContext'
+import { useLanguage } from '../../context/languageState'
 
 const Appdownload = () => {
   const { t } = useLanguage();

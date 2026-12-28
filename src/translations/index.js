@@ -295,7 +295,7 @@ export const translations = {
         os_title: 'تم تقديم الطلب!',
         os_thanks: 'شكراً لتسوقك مع المصري إلكترونيكس.',
         os_orderId: 'رقم الطلب:',
-        os_confirmation: 'سيتم إرسال بريد إلكتروني للتأكيد قريباً.',
+        os_confirmation: 'احتفظ برقم الطلب للرجوع إليه.',
         os_viewOrders: 'عرض طلباتي',
         os_continueShopping: 'مواصلة التسوق',
 
@@ -618,7 +618,7 @@ export const translations = {
         os_title: 'Order Placed!',
         os_thanks: 'Thank you for shopping with El-Masry Electronics.',
         os_orderId: 'Order ID:',
-        os_confirmation: 'A confirmation email will be sent shortly.',
+        os_confirmation: 'Keep your order number for reference.',
         os_viewOrders: 'View My Orders',
         os_continueShopping: 'Continue Shopping',
 

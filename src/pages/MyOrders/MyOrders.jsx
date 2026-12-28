@@ -1,10 +1,10 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { StoreContext } from '../../context/StoreContext';
+import { StoreContext } from '../../context/storeState';
 import { useNavigate } from 'react-router-dom';
 import axiosClient from '../../utils/axiosClient';
 import { Package, ChevronDown, ChevronUp, ShoppingBag } from 'lucide-react';
 import './MyOrders.css';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 import SEO from '../../components/SEO/SEO';
 
 const STATUS_STEPS = [
@@ -85,7 +85,7 @@ const MyOrders = () => {
     const [expanded, setExpanded] = useState({});
     const navigate = useNavigate();
 
-    const fetchOrders = async () => {
+    const fetchOrders = React.useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
@@ -104,11 +104,11 @@ const MyOrders = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [t]);
 
     useEffect(() => {
         if (token) fetchOrders();
-    }, [token]);
+    }, [token,fetchOrders]);
 
     const toggleExpand = (id) => {
         setExpanded(prev => ({ ...prev, [id]: !prev[id] }));

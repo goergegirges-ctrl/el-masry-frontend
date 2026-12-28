@@ -1,10 +1,9 @@
-import React, { useEffect, useContext } from 'react';
+import { useEffect, useContext, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../utils/supabaseClient';
-import axiosClient from '../../utils/axiosClient';
-import { StoreContext } from '../../context/StoreContext';
+import { exchangeCallback } from '../../utils/supabaseClient';
+import { StoreContext } from '../../context/storeState';
 import { toast } from 'react-toastify';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageState';
 import SEO from '../../components/SEO/SEO';
 
 const AuthCallback = () => {
@@ -12,58 +11,36 @@ const AuthCallback = () => {
     const { setToken, setUserData, syncUserWishlist } = useContext(StoreContext);
     const { t } = useLanguage();
 
+    const exchange = useRef(null);
+    const handled = useRef(false);
+
     useEffect(() => {
-        const handleCallback = async () => {
+        let active = true;
+        // React can replay effects while the single-use code is in flight.
+        exchange.current ??= exchangeCallback();
+        const finish = async () => {
+            const login = await exchange.current.catch(() => null);
+            if (!active || handled.current) return;
+            handled.current = true;
             try {
-                // Get the session Supabase set after the OAuth redirect
-                const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-
-                if (sessionError || !session) {
-                    toast.error(t('auth_oauthError'));
-                    navigate('/login');
-                    return;
-                }
-
-                const { user: supabaseUser } = session;
-                const meta = supabaseUser.user_metadata || {};
-
-                // Split full_name into first / last if name fields not separate
-                const fullName = meta.full_name || meta.name || '';
-                const nameParts = fullName.trim().split(' ');
-                const firstName = meta.given_name || nameParts[0] || '';
-                const lastName = meta.family_name || nameParts.slice(1).join(' ') || '';
-
-                // Exchange Supabase session for our own JWT
-                const response = await axiosClient.post('/api/users/oauth-login', {
-                    supabaseUserId: supabaseUser.id,
-                    email: supabaseUser.email,
-                    firstName,
-                    lastName,
-                    provider: supabaseUser.app_metadata?.provider || 'oauth',
-                });
-
-                if (response.data.success) {
-                    const { token, user } = response.data;
-                    localStorage.setItem('token', token);
-                    localStorage.setItem('user', JSON.stringify(user));
-                    setToken(token);
-                    setUserData(user);
-                    await syncUserWishlist(token, user);
-                    toast.success(t('auth_welcomeToast'));
-                    navigate('/');
-                } else {
-                    toast.error(response.data.message || t('auth_oauthError'));
-                    navigate('/login');
-                }
-            } catch (err) {
-                console.error('AuthCallback error:', err);
+                if (!login) throw new Error('Sign-in failed');
+                const { token, user } = login;
+                sessionStorage.setItem('user', JSON.stringify(user));
+                sessionStorage.setItem('token', token);
+                setToken(token);
+                setUserData(user);
+                await syncUserWishlist(token, user);
+                toast.success(t('auth_welcomeToast'));
+                navigate('/', { replace: true });
+            } catch {
                 toast.error(t('auth_oauthError'));
-                navigate('/login');
+                navigate('/login', { replace: true });
             }
         };
 
-        handleCallback();
-    }, []);
+        finish();
+        return () => { active = false; };
+    }, [navigate, setToken, setUserData, syncUserWishlist, t]);
 
     return (
         <div style={{
